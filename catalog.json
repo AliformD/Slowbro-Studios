@@ -1,5 +1,5 @@
 {
-  "Revision": 7,
+  "Revision": 8,
   "Games": [
     {
       "Id": "FormulaHeat",
@@ -17,11 +17,11 @@
       "Title": "Gem Crawler",
       "Kind": "Puzzle RPG",
       "Info": "Match gems and battle your way through the dungeon.",
-      "Tag": "gem-beta-1",
-      "Version": "2026.12.27 beta",
-      "Sha256": "E35BAFF5C8DCFB043CB4E5F16FF001A7197B37C0277D36FDDBA40C0082CD13C4",
+      "Tag": "gem-beta-2",
+      "Version": "1.0 Beta",
+      "Sha256": "D0DE0B52C4B6D70BC64C634BF986437717B6C97605D7187C8E6C24FE8CBF632B",
       "Entry": "index.html",
-      "Notes": "Trade with five neighboring villages at the Market. Eight new cards let any hero draw more cards after the right move. Upgrade the Great Hall and other buildings to level 10."
+      "Notes": "New orchestra music: every world has its own map song and every boss its own fight song. Learn the game with the new tutorial, and collect every card in the Card Binder. Arcane Ink now upgrades your village cards for good."
     },
     {
       "Id": "CityTycoon",
