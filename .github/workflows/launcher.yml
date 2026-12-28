@@ -29,7 +29,7 @@ jobs:
       - name: Build this version, and a pretend next version
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = ([xml](Get-Content 'launcher/Slowbro Studios.csproj')).Project.PropertyGroup.Version
+          $version = ([xml](Get-Content 'launcher/Slowbro Studios.csproj')).SelectSingleNode('/Project/PropertyGroup/Version').InnerText
           $v = [version]$version
           $next = "$($v.Major).$($v.Minor).$($v.Build + 1)"
           foreach ($x in $version, $next, 'crash') {
