@@ -24,6 +24,8 @@ Never rename or move the player's files, or change their format, without code th
 
 - Tag it `v` plus three numbers, always higher than the last one, such as `v0.1.3`. The app's own version must match.
 - Name the file exactly `Slowbro-Studios-Windows-x64.zip`. The README download link depends on it.
+- The source is in `launcher/`. The "Launcher" check on GitHub tests it on Windows and builds the ZIP. It must pass first.
+- Keep the `--self-check` and `--after-update` options in `Studio.cs`. The launcher people already have uses them to install the next one.
 - Test on Windows first, by extracting over a copy of an older install that has a game and a save. Check both survive.
 - Do not delete the previous release. It is the way back if the new one is bad.
 - Do not replace the file in a published release. Publish a higher version.

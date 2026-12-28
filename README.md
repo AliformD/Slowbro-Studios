@@ -26,4 +26,4 @@ The launcher keeps games, settings and recognized saves beside the executable. K
 
 This repository distributes the launcher and approved playable builds. New catalog entries appear after a refresh. Coming soon means there is no playable download yet. Game packages are checked against the SHA-256 values in [catalog.json](catalog.json) before installation.
 
-For the launcher, use the Windows ZIP linked above. GitHub's automatic source archives contain the catalog and documentation only.
+For the launcher, use the Windows ZIP linked above. GitHub's automatic source archives contain the source code, not a playable app.

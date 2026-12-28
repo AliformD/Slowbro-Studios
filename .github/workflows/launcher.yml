@@ -1,0 +1,54 @@
+name: Launcher
+on:
+  pull_request:
+    paths: ["launcher/**", "catalog.json", ".github/workflows/launcher.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: Test the update rules
+        run: dotnet run --project launcher/tests -- launcher/tests/releases-sample.json
+      - name: Test Discover
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet build launcher/discover-tests -o $env:RUNNER_TEMP/discover-build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory $env:RUNNER_TEMP/discover | Set-Location
+          Copy-Item $env:GITHUB_WORKSPACE/catalog.json .
+          & $env:RUNNER_TEMP/discover-build/DiscoverTests.exe
+      - name: Build this version, and a pretend next version
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = ([xml](Get-Content 'launcher/Slowbro Studios.csproj')).Project.PropertyGroup.Version
+          $v = [version]$version
+          $next = "$($v.Major).$($v.Minor).$($v.Build + 1)"
+          foreach ($x in $version, $next) {
+            dotnet publish 'launcher/Slowbro Studios.csproj' -c Release --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none "-p:Version=$x" -o "out/publish-$x"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $folder = "out/$x/Slowbro Studios"
+            New-Item -ItemType Directory $folder | Out-Null
+            Copy-Item "out/publish-$x/Slowbro Studios.exe", catalog.json $folder
+            Copy-Item launcher/Backdrops $folder -Recurse
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [IO.Compression.ZipFile]::CreateFromDirectory("$pwd/out/$x", "$pwd/out/$x.zip")
+          }
+          "version=$version" >> $env:GITHUB_ENV
+          "next=$next" >> $env:GITHUB_ENV
+          Move-Item "out/$version.zip" out/Slowbro-Studios-Windows-x64.zip
+      - name: Run real updates
+        run: dotnet run --project launcher/windows-tests -- out/Slowbro-Studios-Windows-x64.zip "out/$env:next.zip" $env:next
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ env.version }}
+          path: out/Slowbro-Studios-Windows-x64.zip

@@ -1,0 +1,145 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Threading;
+
+// Runs real launcher updates on Windows. Arguments: old launcher ZIP, new launcher ZIP, new version.
+internal static class WindowsTests
+{
+	private static int failed;
+
+	private static void Ok(string name, bool passed)
+	{
+		Console.WriteLine((passed ? "PASS " : "FAIL ") + name);
+		if (!passed) failed++;
+	}
+
+	private static bool Until(Func<bool> done, int seconds = 60)
+	{
+		for (int i = 0; i < seconds * 4; i++)
+		{
+			if (done()) return true;
+			Thread.Sleep(250);
+		}
+		return false;
+	}
+
+	// Only finds launchers inside this test's own folder.
+	private static Process? Running(string home)
+	{
+		return Process.GetProcessesByName("Slowbro Studios").FirstOrDefault(x =>
+		{
+			try { return x.MainModule!.FileName.StartsWith(home, StringComparison.OrdinalIgnoreCase); }
+			catch { return false; }
+		});
+	}
+
+	private static string Title(string home)
+	{
+		Process? process = Running(home);
+		return process == null ? "" : process.MainWindowTitle;
+	}
+
+	private static void Stop(string home)
+	{
+		Process? process = Running(home);
+		if (process != null)
+		{
+			process.Kill();
+			process.WaitForExit();
+		}
+	}
+
+	private static string ExeVersion(string home) => FileVersionInfo.GetVersionInfo(Path.Combine(home, SelfUpdate.ExeName)).FileVersion ?? "";
+
+	private static string NewInstall(string zip)
+	{
+		string parent = Directory.CreateTempSubdirectory("slowbro-test").FullName;
+		ZipFile.ExtractToDirectory(zip, parent);
+		string home = Path.Combine(parent, "Slowbro Studios");
+		foreach (string folder in new[] { "Library/test-game/v1", "Saves/test-game", "Updates" })
+		{
+			Directory.CreateDirectory(Path.Combine(home, folder));
+		}
+		File.WriteAllText(Path.Combine(home, "Library/test-game/v1/index.html"), "game");
+		File.WriteAllText(Path.Combine(home, "Saves/test-game/save.json"), "save");
+		File.WriteAllText(Path.Combine(home, "favorites.txt"), "test-game");
+		return home;
+	}
+
+	private static bool PlayerFilesKept(string home)
+	{
+		return File.ReadAllText(Path.Combine(home, "Library/test-game/v1/index.html")) == "game"
+			&& File.ReadAllText(Path.Combine(home, "Saves/test-game/save.json")) == "save"
+			&& File.ReadAllText(Path.Combine(home, "favorites.txt")) == "test-game";
+	}
+
+	private static int Main(string[] args)
+	{
+		string oldZip = args[0], newZip = args[1], newVersion = args[2];
+		string home = NewInstall(oldZip);
+		string marker = Path.Combine(home, "Updates", "installing.json");
+		string oldVersion = ExeVersion(home);
+		try
+		{
+			// A normal update, while the old launcher is open.
+			SelfUpdate.Launch(home, wait: false);
+			Ok("old launcher opens", Until(() => Title(home).Contains("Slowbro Studios")));
+			string staged = SelfUpdate.Stage(newZip, home).GetAwaiter().GetResult();
+			Ok("new launcher passes its test start", true);
+			SelfUpdate.Install(staged, home);
+			Ok("files swap while the old launcher is open", ExeVersion(home).StartsWith(newVersion));
+			// Start the new launcher first, as the real update does. It must wait for the old one to close.
+			Process old = Running(home)!;
+			using (Process next = Process.Start(new ProcessStartInfo(Path.Combine(home, SelfUpdate.ExeName), "--after-update " + old.Id) { WorkingDirectory = home })!)
+			{
+				Thread.Sleep(3000);
+				Ok("new launcher waits for the old one", !next.HasExited && File.Exists(marker));
+				old.Kill();
+				old.WaitForExit();
+			}
+			Ok("new launcher opens", Until(() => Title(home).EndsWith(newVersion)));
+			Ok("update is marked as finished", Until(() => !File.Exists(marker)));
+			Ok("games, saves and favorites kept", PlayerFilesKept(home));
+			Stop(home);
+
+			// A new version that cannot open must put the old one back.
+			home = NewInstall(oldZip);
+			staged = SelfUpdate.Stage(newZip, home).GetAwaiter().GetResult();
+			SelfUpdate.Install(staged, home);
+			File.WriteAllText(Path.Combine(home, "catalog.json"), "broken");
+			SelfUpdate.Launch(home, wait: false);
+			Ok("broken update is undone", Until(() => ExeVersion(home) == oldVersion));
+			Ok("old game list is back", File.ReadAllText(Path.Combine(home, "catalog.json")).Contains("Revision"));
+			Ok("player files kept after undo", PlayerFilesKept(home));
+			Stop(home);
+			SelfUpdate.Launch(home, wait: false);
+			Ok("old launcher opens again", Until(() => Title(home).Contains("Slowbro Studios")));
+			Stop(home);
+
+			// A download that will not start must be refused before anything changes.
+			home = NewInstall(oldZip);
+			string bad = Path.Combine(home, "Updates", "bad.zip");
+			File.Copy(newZip, bad);
+			using (ZipArchive archive = ZipFile.Open(bad, ZipArchiveMode.Update))
+			{
+				archive.GetEntry("Slowbro Studios/catalog.json")!.Delete();
+				using var writer = new StreamWriter(archive.CreateEntry("Slowbro Studios/catalog.json").Open());
+				writer.Write("broken");
+			}
+			bool refused = false;
+			try { SelfUpdate.Stage(bad, home).GetAwaiter().GetResult(); }
+			catch (IOException) { refused = true; }
+			Ok("version that cannot start is refused", refused);
+			Ok("nothing changed after refusal", ExeVersion(home) == oldVersion && PlayerFilesKept(home));
+		}
+		finally
+		{
+			Stop(home);
+		}
+		Console.WriteLine(failed + " failed");
+		return failed;
+	}
+}
