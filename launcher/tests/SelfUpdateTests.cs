@@ -13,6 +13,7 @@ static void Main(string[] a){
  Ok("0.1.10 beats 0.1.9",SelfUpdate.Pick("["+R("v0.1.9",dig:h)+","+R("v0.1.10",dig:h)+"]",v)!.Version==new Version(0,1,10));
  Ok("prerelease / no digest / no zip ignored",SelfUpdate.Pick("["+R("v9.0.0","true",dig:h)+","+R("v8.0.0",dig:"null")+","+R("v7.0.0",asset:"x.zip",dig:h)+"]",v)==null);
  var home=Directory.CreateTempSubdirectory("home").FullName; string P(string s)=>Path.Combine(home,s);
+ Ok("fresh install has nothing to confirm",!Throws(()=>SelfUpdate.Confirm(home)));
  foreach(var d in new[]{"Library/gh-1/v1","Saves/gh-1","Backdrops","Updates"})Directory.CreateDirectory(P(d));
  File.WriteAllText(P("Library/gh-1/v1/index.html"),"game");File.WriteAllText(P("Saves/gh-1/save.json"),"save");File.WriteAllText(P("studio-settings.json"),"set");File.WriteAllText(P("favorites.txt"),"fav");File.WriteAllText(P("catalog.cache.json"),"cache");
  File.WriteAllText(P(SelfUpdate.ExeName),"OLD");File.WriteAllText(P("catalog.json"),"oldcat");File.WriteAllText(P("Backdrops/a.png"),"olda");File.WriteAllText(P("Backdrops/mine.png"),"mine");

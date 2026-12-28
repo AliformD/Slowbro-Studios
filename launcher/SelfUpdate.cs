@@ -187,7 +187,7 @@ internal static class SelfUpdate
 		}
 	}
 
-	// Starts the new version hidden, inside its own folder, and asks it to build its window and exit.
+	// Starts the new version hidden, inside its own folder, and asks it to open its window off screen and exit.
 	private static async Task CheckStarts(string staged)
 	{
 		var info = new ProcessStartInfo(Path.Combine(staged, ExeName)) { WorkingDirectory = staged, UseShellExecute = false };
@@ -214,7 +214,7 @@ internal static class SelfUpdate
 
 	private static string Previous(string home) => Path.Combine(home, "Updates", "previous");
 
-	// Exists from the moment files start changing until the new version has opened its window.
+	// Exists from the moment files start changing until the new version has stayed open for 10 seconds.
 	private static string Marker(string home) => Path.Combine(home, "Updates", "installing.json");
 
 	// Windows allows a running .exe to be renamed (but not overwritten), so old files are moved aside.
@@ -287,10 +287,14 @@ internal static class SelfUpdate
 		return true;
 	}
 
-	// Called once the window is open, which proves this version works.
+	// Called once the window has stayed open, which shows this version works.
 	public static void Confirm(string home)
 	{
-		File.Delete(Marker(home));
+		// A fresh install has no Updates folder, and File.Delete fails when the folder is missing.
+		if (File.Exists(Marker(home)))
+		{
+			File.Delete(Marker(home));
+		}
 	}
 
 	public static void Launch(string home, bool wait)

@@ -2601,6 +2601,12 @@ internal class Studio : Window
 		string home = Directory.GetCurrentDirectory();
 		SelfUpdate.WaitForOldLauncher(args);
 		bool selfCheck = args.Contains("--self-check");
+		// A crash inside the open window skips the "catch" below, so it needs its own handler.
+		AppDomain.CurrentDomain.UnhandledException += (object _, UnhandledExceptionEventArgs e) =>
+		{
+			ReportCrash((Exception)e.ExceptionObject, home, quiet: args.Contains("--test") || selfCheck);
+			Environment.Exit(1);
+		};
 		bool createdNew;
 		using (new Mutex(initiallyOwned: true, selfCheck ? "Local\\SlowbroStudiosSelfCheck" : args.Contains("--test") ? "Local\\SlowbroStudiosTests" : "Local\\SlowbroStudiosLauncher", out createdNew))
 		{
@@ -2618,7 +2624,7 @@ internal class Studio : Window
 				Studio studio = new Studio();
 				if (selfCheck)
 				{
-					// An update runs this before installing. Reaching this line means the window can be built.
+					studio.OpenOffScreen(application);
 					return;
 				}
 				if (args.Contains("--test"))
@@ -2715,21 +2721,45 @@ internal class Studio : Window
 			}
 			catch (Exception ex2)
 			{
-				File.WriteAllText("launcher-error.txt", ex2.ToString());
 				Environment.ExitCode = 1;
-				if (args.Contains("--test") || selfCheck)
-				{
-					return;
-				}
-				if (SelfUpdate.Restore(home))
-				{
-					MessageBox.Show("The launcher update could not start, so the previous version was put back.\n\n" + ex2.Message);
-					SelfUpdate.Launch(home, wait: true);
-					return;
-				}
-				MessageBox.Show(ex2.Message);
+				ReportCrash(ex2, home, quiet: args.Contains("--test") || selfCheck);
 			}
 		}
+	}
+
+	// Saves the details. If an update was just installed, also puts the previous version back.
+	private static void ReportCrash(Exception error, string home, bool quiet)
+	{
+		File.WriteAllText(System.IO.Path.Combine(home, "launcher-error.txt"), error.ToString());
+		if (quiet)
+		{
+			return;
+		}
+		if (SelfUpdate.Restore(home))
+		{
+			MessageBox.Show("The launcher update did not work, so the previous version was put back.\n\n" + error.Message);
+			SelfUpdate.Launch(home, wait: true);
+			return;
+		}
+		MessageBox.Show(error.Message);
+	}
+
+	// An update runs this before installing. It opens the real window where nobody sees it, then closes it.
+	private void OpenOffScreen(Application application)
+	{
+		WindowStartupLocation = WindowStartupLocation.Manual;
+		WindowState = WindowState.Normal;
+		Left = -20000.0;
+		Top = -20000.0;
+		ShowInTaskbar = false;
+		ShowActivated = false;
+		ContentRendered += (object? _, EventArgs _) =>
+		{
+			// Skips the normal closing steps, which would save settings.
+			closing = true;
+			Close();
+		};
+		application.Run(this);
 	}
 
 	private void SaveSettings()
@@ -2783,7 +2813,24 @@ internal class Studio : Window
 		};
 		Loaded += (object _, RoutedEventArgs _) =>
 		{
-			SelfUpdate.Confirm(Directory.GetCurrentDirectory());
+#if CRASH_ON_OPEN
+			throw new InvalidOperationException("Test build that always crashes when it opens.");
+#endif
+			if (Environment.GetCommandLineArgs().Contains("--self-check"))
+			{
+				return;
+			}
+			// An update counts as working once the window has stayed open for a while.
+			DispatcherTimer settled = new DispatcherTimer
+			{
+				Interval = TimeSpan.FromSeconds(10L)
+			};
+			settled.Tick += (object? _, EventArgs _) =>
+			{
+				settled.Stop();
+				SelfUpdate.Confirm(Directory.GetCurrentDirectory());
+			};
+			settled.Start();
 			timer.Start();
 			if (settings.Check || settings.Automatic)
 			{

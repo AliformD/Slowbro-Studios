@@ -5,7 +5,8 @@ using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 
-// Runs real launcher updates on Windows. Arguments: old launcher ZIP, new launcher ZIP, new version.
+// Runs real launcher updates on Windows. Arguments: old launcher ZIP, new launcher ZIP, new version,
+// a ZIP of a launcher built to crash as soon as its window opens, and the published 0.1.2 ZIP.
 internal static class WindowsTests
 {
 	private static int failed;
@@ -85,12 +86,24 @@ internal static class WindowsTests
 
 	private static int Main(string[] args)
 	{
-		string oldZip = args[0], newZip = args[1], newVersion = args[2];
+		string oldZip = args[0], newZip = args[1], newVersion = args[2], crashZip = args[3];
 		string home = NewInstall(oldZip);
 		string marker = Path.Combine(home, "Updates", "installing.json");
 		string oldVersion = ExeVersion(home);
+		bool refused;
 		try
 		{
+			// Launcher 0.1.2 can't update itself, so people extract this version over it by hand.
+			string published = NewInstall(args[4]);
+			SelfUpdate.Launch(published, wait: false);
+			Ok("0.1.2 opens", Until(() => Title(published).Contains("Slowbro Studios")));
+			Stop(published);
+			ZipFile.ExtractToDirectory(oldZip, Path.Combine(published, ".."), overwriteFiles: true);
+			SelfUpdate.Launch(published, wait: false);
+			Ok("this version opens over 0.1.2", Until(() => Title(published).EndsWith(oldVersion.Substring(0, oldVersion.LastIndexOf('.')))) && StaysOpen(published));
+			Ok("games, saves and favorites kept over 0.1.2", PlayerFilesKept(published));
+			Stop(published);
+
 			// A normal update, while the old launcher is open.
 			SelfUpdate.Launch(home, wait: false);
 			Ok("old launcher opens", Until(() => Title(home).Contains("Slowbro Studios")));
@@ -119,12 +132,26 @@ internal static class WindowsTests
 			SelfUpdate.Install(staged, home);
 			File.WriteAllText(Path.Combine(home, "catalog.json"), "broken");
 			SelfUpdate.Launch(home, wait: false);
-			Ok("broken update is undone", Until(() => ExeVersion(home) == oldVersion));
+			Ok("broken update is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
 			Ok("old game list is back", File.ReadAllText(Path.Combine(home, "catalog.json")).Contains("Revision"));
 			Ok("player files kept after undo", PlayerFilesKept(home));
 			Stop(home);
 			SelfUpdate.Launch(home, wait: false);
 			Ok("old launcher opens again", Until(() => Title(home).Contains("Slowbro Studios")));
+			Stop(home);
+
+			// A new version that crashes after its window appears must also put the old one back.
+			home = NewInstall(oldZip);
+			refused = false;
+			try { SelfUpdate.Stage(crashZip, home).GetAwaiter().GetResult(); }
+			catch (IOException) { refused = true; }
+			Ok("version that crashes on opening is refused", refused && ExeVersion(home) == oldVersion);
+			string forced = Path.Combine(home, "Updates", "forced");
+			SelfUpdate.Unpack(crashZip, forced);
+			SelfUpdate.Install(forced, home);
+			SelfUpdate.Launch(home, wait: false);
+			Ok("crash after opening is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
+			Ok("player files kept after crash", PlayerFilesKept(home));
 			Stop(home);
 
 			// A download that will not start must be refused before anything changes.
@@ -137,7 +164,7 @@ internal static class WindowsTests
 				using var writer = new StreamWriter(archive.CreateEntry("Slowbro Studios/catalog.json").Open());
 				writer.Write("broken");
 			}
-			bool refused = false;
+			refused = false;
 			try { SelfUpdate.Stage(bad, home).GetAwaiter().GetResult(); }
 			catch (IOException) { refused = true; }
 			Ok("version that cannot start is refused", refused);

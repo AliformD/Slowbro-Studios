@@ -32,8 +32,8 @@ jobs:
           $version = ([xml](Get-Content 'launcher/Slowbro Studios.csproj')).Project.PropertyGroup.Version
           $v = [version]$version
           $next = "$($v.Major).$($v.Minor).$($v.Build + 1)"
-          foreach ($x in $version, $next) {
-            dotnet publish 'launcher/Slowbro Studios.csproj' -c Release "-p:Version=$x" -o "out/publish-$x"
+          foreach ($x in $version, $next, 'crash') {
+            dotnet publish 'launcher/Slowbro Studios.csproj' -c Release "-p:Version=$($x -eq 'crash' ? $next : $x)" "-p:CrashOnOpen=$($x -eq 'crash')" -o "out/publish-$x"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             $folder = "out/$x/Slowbro Studios"
             New-Item -ItemType Directory $folder | Out-Null
@@ -48,7 +48,10 @@ jobs:
       - name: Open a fresh copy
         run: ./launcher/windows-tests/open-fresh.ps1 out/Slowbro-Studios-Windows-x64.zip
       - name: Run real updates
-        run: dotnet run --project launcher/windows-tests -- out/Slowbro-Studios-Windows-x64.zip "out/$env:next.zip" $env:next
+        run: |
+          Invoke-WebRequest https://github.com/AliformD/Slowbro-Studios/releases/download/v0.1.2/Slowbro-Studios-Windows-x64.zip -OutFile out/published-0.1.2.zip
+          dotnet run --project launcher/windows-tests -- out/Slowbro-Studios-Windows-x64.zip "out/$env:next.zip" $env:next out/crash.zip out/published-0.1.2.zip
+          exit $LASTEXITCODE
         timeout-minutes: 10
       - uses: actions/upload-artifact@v4
         with:
