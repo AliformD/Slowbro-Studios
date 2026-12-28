@@ -1,5 +1,5 @@
 {
-  "Revision": 5,
+  "Revision": 6,
   "Games": [
     {
       "Id": "FormulaHeat",
@@ -35,10 +35,10 @@
       "Notes": "Play with two to six people or bots on one device. Choose Easy, Normal or Hard bots and try a timed game. The first beta supports a complete playthrough."
     },
     {
-      "Id": "CombatCraft",
-      "Title": "Combat Craft",
-      "Kind": "RPG",
-      "Info": "A new adventure is in development."
+      "Id": "AdventureRogueLikeForm",
+      "Title": "Adventure Rogue-Like",
+      "Kind": "Turn-based RPG",
+      "Info": "Create a hero, explore branching paths and battle bosses in the Godot edition."
     },
     {
       "Id": "Fish-Happens",
