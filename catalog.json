@@ -1,5 +1,5 @@
 {
-  "Revision": 6,
+  "Revision": 7,
   "Games": [
     {
       "Id": "FormulaHeat",
@@ -38,7 +38,12 @@
       "Id": "AdventureRogueLikeForm",
       "Title": "Adventure Rogue-Like",
       "Kind": "Turn-based RPG",
-      "Info": "Create a hero, explore branching paths and battle bosses in the Godot edition."
+      "Info": "Create a hero, explore branching paths and battle bosses in the Godot edition.",
+      "Tag": "adventure-beta-1",
+      "Version": "0.1.0-beta.1",
+      "Sha256": "609D49C98481EE385609992D7A83F4605A9C1BBCCD582F21E2F2E4CE87C59988",
+      "Entry": "AdventureRogueLike.exe",
+      "Notes": "First Windows beta of the Godot edition. Create a hero, explore the branching map, battle bosses and visit town. Use Import old save on the Load Game screen to bring over a hero from the Forms edition."
     },
     {
       "Id": "Fish-Happens",
