@@ -12,6 +12,12 @@ A portable game library for Windows x64.
 
 **Library** contains your installations and personal shortcuts. Use **Add game** to add a Steam or Battle.net game, a local program, a folder with a launch command, or a public GitHub project. Only add software and commands you trust. Third-party projects may require their own development tools.
 
+Use the **folder button** beside Play to open the active project directory in File Explorer.
+
+- **… → Remove from library** stops update checks and keeps the files. Choose **Settings → Restore removed project** to bring it back. External shortcuts can be removed and added again.
+- **… → Move installation** moves a managed game and its versions to a new parent folder. Close the game and outside tools first. The launcher keeps backup and location records in Saves. Steam and Battle.net manage their own game locations.
+- **… → Uninstall** requests removal of the whole managed installation through the Windows Recycle Bin. Windows may permanently delete large folders. Back up important files first. The launcher keeps recognized save backups in Saves.
+
 **Check for updates** refreshes the catalog and checks installed games. To allow automatic game updates, enable them in Settings and select the games you trust. Close running games before updating. Steam and Battle.net manage their own updates.
 
 The launcher keeps games, settings and recognized saves beside the executable. Keep the entire folder together. Save locations vary by game. Keep separate backups of important progress. To update the launcher itself, close it and extract the new launcher ZIP over the same folder.
