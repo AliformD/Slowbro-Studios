@@ -1,11 +1,16 @@
 {
-  "Revision": 3,
+  "Revision": 4,
   "Games": [
     {
       "Id": "FormulaHeat",
       "Title": "Formula Heat",
       "Kind": "Racing",
-      "Info": "Manage tires, time your pit stops and race through shifting weather."
+      "Info": "Manage tires, time your pit stops and race through shifting weather.",
+      "Tag": "formula-beta-1",
+      "Version": "Beta 1.0",
+      "Sha256": "4E10F972D6F49DF8F78D19A216BC4E5D7DBE471E5A2D79027D1D576522CA0F6D",
+      "Entry": "index.html",
+      "Notes": "First Formula Heat beta in Slowbro Studios. Race on a top-down circuit and play cards to manage your speed."
     },
     {
       "Id": "gem-crawler",
