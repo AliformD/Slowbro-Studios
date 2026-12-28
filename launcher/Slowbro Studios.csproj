@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Slowbro Studios</AssemblyName>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Version>0.1.3</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;discover-tests/**;windows-tests/**;Backdrops/**</DefaultItemExcludes>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Needed: without this the window code can't load and the launcher crashes when it opens. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <!-- Only for windows-tests: a launcher that always crashes, to prove that a bad update is undone. -->
+  <PropertyGroup Condition="'$(CrashOnOpen)' == 'true'">
+    <DefineConstants>$(DefineConstants);CRASH_ON_OPEN</DefineConstants>
+  </PropertyGroup>
+  <!-- Browser games are served from this PC with ASP.NET. The Web SDK would also turn on server memory settings. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>
