@@ -36,6 +36,13 @@ internal static class WindowsTests
 		});
 	}
 
+	// Opening isn't enough: the launcher must still be there after its first update check.
+	private static bool StaysOpen(string home)
+	{
+		Thread.Sleep(15000);
+		return Running(home) is { Responding: true } && !File.Exists(Path.Combine(home, "launcher-error.txt"));
+	}
+
 	private static string Title(string home)
 	{
 		Process? process = Running(home);
@@ -59,7 +66,7 @@ internal static class WindowsTests
 		string parent = Directory.CreateTempSubdirectory("slowbro-test").FullName;
 		ZipFile.ExtractToDirectory(zip, parent);
 		string home = Path.Combine(parent, "Slowbro Studios");
-		foreach (string folder in new[] { "Library/test-game/v1", "Saves/test-game", "Updates" })
+		foreach (string folder in new[] { "Library/test-game/v1", "Saves/test-game" })
 		{
 			Directory.CreateDirectory(Path.Combine(home, folder));
 		}
@@ -101,6 +108,7 @@ internal static class WindowsTests
 				old.WaitForExit();
 			}
 			Ok("new launcher opens", Until(() => Title(home).EndsWith(newVersion)));
+			Ok("new launcher stays open", StaysOpen(home));
 			Ok("update is marked as finished", Until(() => !File.Exists(marker)));
 			Ok("games, saves and favorites kept", PlayerFilesKept(home));
 			Stop(home);
@@ -121,7 +129,7 @@ internal static class WindowsTests
 
 			// A download that will not start must be refused before anything changes.
 			home = NewInstall(oldZip);
-			string bad = Path.Combine(home, "Updates", "bad.zip");
+			string bad = Path.Combine(home, "..", "bad.zip");
 			File.Copy(newZip, bad);
 			using (ZipArchive archive = ZipFile.Open(bad, ZipArchiveMode.Update))
 			{

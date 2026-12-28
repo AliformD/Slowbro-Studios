@@ -45,6 +45,8 @@ jobs:
           "version=$version" >> $env:GITHUB_ENV
           "next=$next" >> $env:GITHUB_ENV
           Move-Item "out/$version.zip" out/Slowbro-Studios-Windows-x64.zip
+      - name: Open a fresh copy
+        run: ./launcher/windows-tests/open-fresh.ps1 out/Slowbro-Studios-Windows-x64.zip
       - name: Run real updates
         run: dotnet run --project launcher/windows-tests -- out/Slowbro-Studios-Windows-x64.zip "out/$env:next.zip" $env:next
         timeout-minutes: 10
@@ -52,3 +54,9 @@ jobs:
         with:
           name: launcher-${{ env.version }}
           path: out/Slowbro-Studios-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launcher-picture
+          path: ${{ runner.temp }}/launcher.jpg
+          if-no-files-found: ignore
