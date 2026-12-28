@@ -11,5 +11,11 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <Version>0.1.3</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;discover-tests/**;windows-tests/**;Backdrops/**</DefaultItemExcludes>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Needed: without this the window code can't load and the launcher crashes when it opens. -->
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>none</DebugType>
   </PropertyGroup>
 </Project>

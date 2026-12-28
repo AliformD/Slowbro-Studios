@@ -6,7 +6,7 @@ The original comments are gone, and some variable names were invented by the rec
 - `SelfUpdate.cs` is new. It finds, tests and installs launcher updates.
 - `Studio.cs` has small changes: the update button, the restart, and the safety checks at startup.
 - `tests` checks the update rules. Run `dotnet run --project tests -- tests/releases-sample.json`.
-- Build with the .NET 11 SDK.
+- Build with the .NET 11 SDK. `dotnet publish "Slowbro Studios.csproj" -c Release` makes the single `.exe`. The settings it needs are in the project file.
 
 - `windows-tests` runs a real update on Windows: it swaps the files while the old launcher is open, then checks the restart, the saves and the way back.
 - `.github/workflows/launcher.yml` runs all the tests and builds the ZIP for every pull request that changes this folder. It never publishes a release.
