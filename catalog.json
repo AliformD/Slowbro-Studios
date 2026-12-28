@@ -15,7 +15,12 @@
     "Id": "CityTycoon",
     "Title": "City Tycoon",
     "Kind": "Board game",
-    "Info": "Build a property empire on a virtual game board."
+    "Info": "Build a property empire on a virtual game board.",
+    "Tag": "city-beta-1",
+    "Version": "Beta 1.0",
+    "Sha256": "7990F51FE187F59C779DE08B2F6BFBEC5A19EA454363876994720A85524A89BC",
+    "Entry": "index.html",
+    "Notes": "First City Tycoon beta in Slowbro Studios. Build a property empire and check rent values on the property cards."
   },
   {
     "Id": "CombatCraft",
