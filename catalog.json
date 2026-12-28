@@ -1,42 +1,45 @@
-[
-  {
-    "Id": "FormulaHeat",
-    "Title": "Formula Heat",
-    "Kind": "Racing",
-    "Info": "Manage tires, time your pit stops and race through shifting weather."
-  },
-  {
-    "Id": "gem-crawler",
-    "Title": "Gem Crawler",
-    "Kind": "Puzzle RPG",
-    "Info": "Match gems and battle your way through the dungeon."
-  },
-  {
-    "Id": "CityTycoon",
-    "Title": "City Tycoon",
-    "Kind": "Board game",
-    "Info": "Build a property empire on a virtual game board.",
-    "Tag": "city-beta-1",
-    "Version": "Beta 1.0",
-    "Sha256": "7990F51FE187F59C779DE08B2F6BFBEC5A19EA454363876994720A85524A89BC",
-    "Entry": "index.html",
-    "Notes": "First City Tycoon beta in Slowbro Studios. Build a property empire and check rent values on the property cards."
-  },
-  {
-    "Id": "CombatCraft",
-    "Title": "Combat Craft",
-    "Kind": "RPG",
-    "Info": "A new adventure is in development."
-  },
-  {
-    "Id": "Fish-Happens",
-    "Title": "Fish Happens",
-    "Kind": "Fishing",
-    "Info": "Open tackle boxes, assemble your rod and reel in a new catch.",
-    "Tag": "games-beta-1",
-    "Version": "v1.0.0-beta",
-    "Sha256": "641D1B77B2658D22D14142EC9DD5D7C1DB698D493E1DF5F091570E6AC5F09561",
-    "Entry": "index.html",
-    "Notes": "First playable beta in Slowbro Studios. Open tackle boxes, assemble your rod and reel in a new catch. The in-game guide is included."
-  }
-]
+{
+  "Revision": 3,
+  "Games": [
+    {
+      "Id": "FormulaHeat",
+      "Title": "Formula Heat",
+      "Kind": "Racing",
+      "Info": "Manage tires, time your pit stops and race through shifting weather."
+    },
+    {
+      "Id": "gem-crawler",
+      "Title": "Gem Crawler",
+      "Kind": "Puzzle RPG",
+      "Info": "Match gems and battle your way through the dungeon."
+    },
+    {
+      "Id": "CityTycoon",
+      "Title": "City Tycoon",
+      "Kind": "Board game",
+      "Info": "Build a property empire on a virtual game board.",
+      "Tag": "city-beta-1",
+      "Version": "Beta 1.0",
+      "Sha256": "7990F51FE187F59C779DE08B2F6BFBEC5A19EA454363876994720A85524A89BC",
+      "Entry": "index.html",
+      "Notes": "First City Tycoon beta in Slowbro Studios. Build a property empire and check rent values on the property cards."
+    },
+    {
+      "Id": "CombatCraft",
+      "Title": "Combat Craft",
+      "Kind": "RPG",
+      "Info": "A new adventure is in development."
+    },
+    {
+      "Id": "Fish-Happens",
+      "Title": "Fish Happens",
+      "Kind": "Fishing",
+      "Info": "Open tackle boxes, assemble your rod and reel in a new catch.",
+      "Tag": "games-beta-1",
+      "Version": "v1.0.0-beta",
+      "Sha256": "641D1B77B2658D22D14142EC9DD5D7C1DB698D493E1DF5F091570E6AC5F09561",
+      "Entry": "index.html",
+      "Notes": "First playable beta in Slowbro Studios. Open tackle boxes, assemble your rod and reel in a new catch. The in-game guide is included."
+    }
+  ]
+}
