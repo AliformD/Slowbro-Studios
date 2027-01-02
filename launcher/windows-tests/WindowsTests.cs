@@ -145,7 +145,7 @@ internal static class WindowsTests
 			SelfUpdate.Install(staged, home);
 			File.WriteAllText(Path.Combine(home, "catalog.json"), "broken");
 			SelfUpdate.Launch(home, wait: false);
-			Ok("broken update is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
+			Ok("broken update is undone", Until(() => !File.Exists(Path.Combine(home, "Updates", "installing.json")) && ExeVersion(home) == oldVersion));
 			Ok("old game list is back", File.ReadAllText(Path.Combine(home, "catalog.json")).Contains("Revision"));
 			Ok("player files kept after undo", PlayerFilesKept(home));
 			Stop(home);
@@ -163,7 +163,7 @@ internal static class WindowsTests
 			SelfUpdate.Unpack(crashZip, forced);
 			SelfUpdate.Install(forced, home);
 			SelfUpdate.Launch(home, wait: false);
-			Ok("crash after opening is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
+			Ok("crash after opening is undone", Until(() => !File.Exists(Path.Combine(home, "Updates", "installing.json")) && ExeVersion(home) == oldVersion));
 			Ok("player files kept after crash", PlayerFilesKept(home));
 			Stop(home);
 
