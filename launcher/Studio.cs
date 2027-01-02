@@ -52,6 +52,7 @@ internal class Studio : Window
 	private static readonly string[] modes = new string[5] { "GitHub repository", "Windows game or shortcut", "Folder + launch command", "Steam", "Battle.net" };
 
 	private readonly Dictionary<string, string> fullArt = new Dictionary<string, string>();
+	private readonly Dictionary<string, DateTime> backdropTimes = new();
 
 	private bool playing = true;
 
@@ -476,7 +477,7 @@ internal class Studio : Window
 			Render(1370, 870, "discover");
 			playing = true;
 			Render(1000, 680, "game");
-			foreach (Project tile in Project.Discover.Where(p => p.Details?.Id is "titan-game" or "Thalassophobia"))
+			foreach (Project tile in Project.Discover.Where(p => p.Details?.Id is "titan-game" or "Thalassophobia" or "gem-crawler"))
 			{
 				selected = tile;
 				Render(1280, 800, tile.Details!.Id);
@@ -975,6 +976,7 @@ internal class Studio : Window
 	private void LoadArt(Project p)
 	{
 		FindIcon(p);
+		backdropTimes.Remove(p.Id);
 		fullArt.Remove(p.Id);
 		if (largeKey == p.Id)
 		{
@@ -1020,8 +1022,10 @@ internal class Studio : Window
 		{
 			try
 			{
+				DateTime modified = File.GetLastWriteTimeUtc(text3);
 				art[p.Id] = ReadArt(text3, 640);
 				fullArt[p.Id] = text3;
+				backdropTimes[p.Id] = modified;
 				return;
 			}
 			catch
@@ -1098,6 +1102,7 @@ internal class Studio : Window
 		art[p.Id] = value;
 		appIcons.Remove(p.Id);
 		fullArt[p.Id] = p.Vault + "/cover.img";
+		backdropTimes.Remove(p.Id);
 		largeKey = null;
 		return Task.FromResult("Artwork saved.");
 	}
@@ -1761,8 +1766,33 @@ internal class Studio : Window
 		return border;
 	}
 
+	// Refresh the thumbnail and full-size image together when a bundled PNG changes.
+	private void RefreshBackdrops()
+	{
+		foreach (var (id, previous) in backdropTimes.ToArray())
+		{
+			string path = fullArt[id];
+			try
+			{
+				if (!File.Exists(path)) continue;
+				DateTime modified = File.GetLastWriteTimeUtc(path);
+				if (modified == previous) continue;
+				BitmapSource thumbnail = ReadArt(path, 640);
+				if (ReferenceEquals(Icon, art[id])) Icon = thumbnail;
+				art[id] = thumbnail;
+				if (largeKey == id) largeKey = null;
+				backdropTimes[id] = modified;
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FormatException)
+			{
+				// A copy may still be in progress. Keep the last good image and retry on navigation.
+			}
+		}
+	}
+
 	private void Refresh()
 	{
+		RefreshBackdrops();
 		nav.Children.Clear();
 		int num = Enumerable.Count(Project.All, (Project p) => p.Available);
 		Tab("Play", playing, () =>
