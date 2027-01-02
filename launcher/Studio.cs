@@ -476,6 +476,11 @@ internal class Studio : Window
 			Render(1370, 870, "discover");
 			playing = true;
 			Render(1000, 680, "game");
+			foreach (Project tile in Project.Discover.Where(p => p.Details?.Id is "titan-game" or "Thalassophobia"))
+			{
+				selected = tile;
+				Render(1280, 800, tile.Details!.Id);
+			}
 			return;
 		}
 		selected = Project.All[0];
@@ -979,7 +984,7 @@ internal class Studio : Window
 			null
 		};
 		object obj;
-		if (!p.Official)
+		if (!p.Official && p.Details == null)
 		{
 			string text = p.Imported?.Cover;
 			if (text != null)

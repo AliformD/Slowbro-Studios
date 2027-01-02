@@ -1,5 +1,5 @@
 {
-  "Revision": 7,
+  "Revision": 8,
   "Games": [
     {
       "Id": "FormulaHeat",
@@ -55,6 +55,21 @@
       "Sha256": "641D1B77B2658D22D14142EC9DD5D7C1DB698D493E1DF5F091570E6AC5F09561",
       "Entry": "index.html",
       "Notes": "First playable beta in Slowbro Studios. Open tackle boxes, assemble your rod and reel in a new catch. The in-game guide is included."
+    },
+    {
+      "Id": "titan-game",
+      "Owner": "datguylirik-sys",
+      "Title": "Titan",
+      "Kind": "Space sandbox",
+      "Info": "Break small planets apart and collect their cores in LIRIK’s single-player space sandbox.",
+      "Entry": "Corebreaker.exe"
+    },
+    {
+      "Id": "Thalassophobia",
+      "Title": "Thalassophobia",
+      "Kind": "Underwater exploration",
+      "Info": "Dive into the dark waters of Bellmouth and explore the depths below.",
+      "Entry": "Thalassophobia.exe"
     }
   ]
 }
