@@ -14,5 +14,6 @@ The original comments are gone, and some variable names were invented by the rec
 Discover (changed after 0.1.2):
 
 - `Listing.cs` is one game from catalog.json. `Releases.cs` picks the newest release from that game's own repository. `Project.cs` downloads and installs it.
+- Set `Owner` for repositories outside AliformD. Together, `Owner` and `Id` identify the existing installation. Put the cover in `Backdrops/<Id>.png`. A player's custom image takes priority.
 - Betas count, and the newest release must have a ZIP attached. `Tag`, `Version`, `Sha256` and `Notes` in catalog.json are only read by launcher 0.1.2 and older.
 - `discover-tests` checks this. Copy catalog.json into an empty folder and run the built tests from there. Add `live` to also install every game from GitHub.

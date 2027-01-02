@@ -41,7 +41,7 @@ internal record Project(string Id, string Title, string Kind, string Entry, stri
 			Listing? listing = Listing;
 			if ((object)listing == null)
 			{
-				if (!Official)
+				if (Imported == null)
 				{
 					return null;
 				}
@@ -82,7 +82,7 @@ internal record Project(string Id, string Title, string Kind, string Entry, stri
 			if (obj == null)
 			{
 				GameBuild? imported = Imported;
-				obj = (((object)imported != null) ? imported.Repository.Split('/')[0] : null) ?? "AliformD";
+				obj = imported?.Repository.Split('/')[0] ?? Listing?.Owner ?? "AliformD";
 			}
 			return (string)obj;
 		}
@@ -164,7 +164,7 @@ internal record Project(string Id, string Title, string Kind, string Entry, stri
 
 	public string Url => "http://localhost:" + Port;
 
-	public string Repo => "https://github.com/" + (Imported?.Repository ?? ("AliformD/" + Id));
+	public string Repo => "https://github.com/" + (Imported?.Repository ?? Listing?.Repository ?? ("AliformD/" + Id));
 
 	public string[] Versions
 	{
@@ -280,6 +280,10 @@ internal record Project(string Id, string Title, string Kind, string Entry, stri
 				Listing[] array = games;
 				foreach (Listing listing in array)
 				{
+					if (!Regex.IsMatch(listing.Owner ?? "", @"\A[A-Za-z0-9][A-Za-z0-9-]{0,38}\z"))
+					{
+						throw new InvalidDataException("Invalid repository owner.");
+					}
 					if (!Regex.IsMatch(listing.Id, "\\A[A-Za-z0-9][A-Za-z0-9_-]{0,75}\\z") || !hashSet.Add(listing.Id) || string.IsNullOrWhiteSpace(listing.Title) || string.IsNullOrWhiteSpace(listing.Kind) || string.IsNullOrWhiteSpace(listing.Info))
 					{
 						throw new InvalidDataException();
@@ -818,10 +822,7 @@ internal record Project(string Id, string Title, string Kind, string Entry, stri
 		{
 			text2 = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text2);
 		}
-		if (data.Token.StartsWith("sha256-"))
-		{
-			text2 = Catalog.FirstOrDefault((Project x) => x.Id == id)?.Title ?? text2;
-		}
+		text2 = Catalog.FirstOrDefault((Project x) => x.Id == id)?.Title ?? text2;
 		return new Project(id, text2, data.Kind, data.Entry, text + "  •  " + data.Version, data.Port)
 		{
 			Imported = data,

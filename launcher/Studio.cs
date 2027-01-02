@@ -476,6 +476,11 @@ internal class Studio : Window
 			Render(1370, 870, "discover");
 			playing = true;
 			Render(1000, 680, "game");
+			foreach (Project tile in Project.Discover.Where(p => p.Details?.Id is "titan-game" or "Thalassophobia"))
+			{
+				selected = tile;
+				Render(1280, 800, tile.Details!.Id);
+			}
 			return;
 		}
 		selected = Project.All[0];
@@ -691,7 +696,9 @@ internal class Studio : Window
 	private void ResizeCards()
 	{
 		double viewportWidth = scroll.ViewportWidth;
-		int num = (compact ? 1 : ((group == "Discover") ? Math.Clamp((int)(viewportWidth / 360.0), 2, 5) : Math.Clamp((int)(viewportWidth / 220.0), 3, 6)));
+		int num = compact ? 1 : group == "Discover"
+			? Math.Clamp((int)(viewportWidth / 305.0), 2, 5)
+			: Math.Clamp((int)(viewportWidth / 220.0), 3, 6);
 		foreach (Button item in tiles.Children.OfType<Button>())
 		{
 			item.Width = Math.Max(100.0, Math.Floor(viewportWidth / (double)num) - 14.0);
@@ -979,7 +986,7 @@ internal class Studio : Window
 			null
 		};
 		object obj;
-		if (!p.Official)
+		if (!p.Official && p.Details == null)
 		{
 			string text = p.Imported?.Cover;
 			if (text != null)

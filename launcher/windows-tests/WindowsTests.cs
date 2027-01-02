@@ -98,7 +98,20 @@ internal static class WindowsTests
 			SelfUpdate.Launch(published, wait: false);
 			Ok("0.1.2 opens", Until(() => Title(published).Contains("Slowbro Studios")));
 			Stop(published);
-			ZipFile.ExtractToDirectory(oldZip, Path.Combine(published, ".."), overwriteFiles: true);
+			// Windows can briefly hold the old image open even after WaitForExit.
+			// Retry only transient file errors and let the last attempt fail normally.
+			for (int attempt = 0; ; attempt++)
+			{
+				try
+				{
+					ZipFile.ExtractToDirectory(oldZip, Directory.GetParent(published)!.FullName, overwriteFiles: true);
+					break;
+				}
+				catch (Exception ex) when (attempt < 10 && (ex is UnauthorizedAccessException || ex is IOException))
+				{
+					Thread.Sleep(500);
+				}
+			}
 			SelfUpdate.Launch(published, wait: false);
 			Ok("this version opens over 0.1.2", Until(() => Title(published).EndsWith(oldVersion.Substring(0, oldVersion.LastIndexOf('.')))) && StaysOpen(published));
 			Ok("games, saves and favorites kept over 0.1.2", PlayerFilesKept(published));
@@ -132,7 +145,7 @@ internal static class WindowsTests
 			SelfUpdate.Install(staged, home);
 			File.WriteAllText(Path.Combine(home, "catalog.json"), "broken");
 			SelfUpdate.Launch(home, wait: false);
-			Ok("broken update is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
+			Ok("broken update is undone", Until(() => !File.Exists(Path.Combine(home, "Updates", "installing.json")) && ExeVersion(home) == oldVersion));
 			Ok("old game list is back", File.ReadAllText(Path.Combine(home, "catalog.json")).Contains("Revision"));
 			Ok("player files kept after undo", PlayerFilesKept(home));
 			Stop(home);
@@ -150,7 +163,7 @@ internal static class WindowsTests
 			SelfUpdate.Unpack(crashZip, forced);
 			SelfUpdate.Install(forced, home);
 			SelfUpdate.Launch(home, wait: false);
-			Ok("crash after opening is undone", Until(() => ExeVersion(home) == oldVersion && !File.Exists(Path.Combine(home, "Updates", "installing.json"))));
+			Ok("crash after opening is undone", Until(() => !File.Exists(Path.Combine(home, "Updates", "installing.json")) && ExeVersion(home) == oldVersion));
 			Ok("player files kept after crash", PlayerFilesKept(home));
 			Stop(home);
 

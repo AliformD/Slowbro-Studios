@@ -46,7 +46,29 @@ internal static class DiscoverTests
 		bool wrong = false;
 		try { Version(Release("v1", "2026-01-01T00:00:00Z", repo: "someone/else")); } catch (InvalidDataException) { wrong = true; }
 		Ok("download from another repository is refused", wrong);
-		Ok("catalog still loads", Project.Catalog.Length == 5 && Project.Catalog.All(x => x.Listing!.Newest == null));
+		Ok("catalog still loads", Project.Catalog.Length >= 7 && Project.Catalog.All(x => x.Listing!.Newest == null));
+		Project titan = Project.Catalog.Single(x => x.Listing!.Id == "titan-game");
+		Ok("Titan links to its publisher", titan.Creator == "datguylirik-sys" && titan.Repo == "https://github.com/datguylirik-sys/titan-game");
+		Ok("Titan uses the Windows game executable", titan.Listing!.Entry == "Corebreaker.exe");
+		Ok("existing publishers keep their repository", Project.Catalog.Single(x => x.Title == "Gem Crawler").Listing!.Repository == "AliformD/gem-crawler");
+		var sea = Project.Catalog.Single(x => x.Listing!.Id == "Thalassophobia").Listing!;
+		Ok("Thalassophobia uses the existing repository", sea.Repository == "AliformD/Thalassophobia");
+		var published = sea with { Newest = Releases.Pick("[" + Release("v1-beta", "2026-02-01T00:00:00Z", beta: true, repo: sea.Repository) + "]", sea.Repository), Problem = null };
+		Ok("the first published beta enables the download", published.Status == "v1-beta" && published.Problem == null);
+		var existing = new Project(titan.Id, "Previously added", "Windows", @"Windows\Corebreaker.exe", "")
+		{
+			Imported = new GameBuild(titan.Listing!.Repository, "v0.8.2", "community-token", "Titan-Windows.zip", "Windows", @"Windows\Corebreaker.exe", 0, null, "")
+		};
+		Project.All.Add(existing);
+		Ok("manually added Titan keeps its install and gets the catalog art", Project.Discover.Single(x=>x.Id==titan.Id) == existing && existing.Details?.Id == "titan-game" && !existing.Official);
+		Project.All.Remove(existing);
+		if (args.Contains("check"))
+		{
+			await Project.FindNewest();
+			foreach (var tile in Project.Catalog)
+				Console.WriteLine($"{tile.Title} {tile.Listing!.Status} {tile.Listing.Newest?.Asset} {tile.Listing.Problem}");
+			Ok("Titan has a verified public ZIP", Project.Catalog.Single(x=>x.Id == titan.Id).Listing!.Newest?.Asset == "Titan-Windows.zip");
+		}
 		if (args.Contains("live"))
 		{
 			await Project.FindNewest();
@@ -54,6 +76,7 @@ internal static class DiscoverTests
 			{
 				Listing listing = game.Listing!;
 				Console.WriteLine($"  {listing.Title}: {listing.Status} {listing.Problem}");
+				if (listing.Id == "Thalassophobia" && listing.Problem != null) continue;
 				try
 				{
 					Project installed = await Project.GetGame(listing);
