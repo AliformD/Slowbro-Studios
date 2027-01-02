@@ -66,6 +66,7 @@
     },
     {
       "Id": "Thalassophobia",
+      "AwaitingRelease": true,
       "Title": "Thalassophobia",
       "Kind": "Underwater exploration",
       "Info": "Dive into the dark waters of Bellmouth and explore the depths below.",

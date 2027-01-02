@@ -51,7 +51,10 @@ internal static class DiscoverTests
 		Ok("Titan links to its publisher", titan.Creator == "datguylirik-sys" && titan.Repo == "https://github.com/datguylirik-sys/titan-game");
 		Ok("Titan uses the Windows game executable", titan.Listing!.Entry == "Corebreaker.exe");
 		Ok("existing publishers keep their repository", Project.Catalog.Single(x => x.Title == "Gem Crawler").Listing!.Repository == "AliformD/gem-crawler");
-		Ok("Thalassophobia is listed", Project.Catalog.Any(x => x.Listing!.Id == "Thalassophobia"));
+		var sea = Project.Catalog.Single(x => x.Listing!.Id == "Thalassophobia").Listing!;
+		Ok("Thalassophobia uses the existing repository", sea.Repository == "AliformD/Thalassophobia");
+		var published = sea with { Newest = Releases.Pick("[" + Release("v1-beta", "2026-02-01T00:00:00Z", beta: true, repo: sea.Repository) + "]", sea.Repository), Problem = null };
+		Ok("the first published beta enables the download", published.Status == "v1-beta" && published.Problem == null);
 		var existing = new Project(titan.Id, "Previously added", "Windows", @"Windows\Corebreaker.exe", "")
 		{
 			Imported = new GameBuild(titan.Listing!.Repository, "v0.8.2", "community-token", "Titan-Windows.zip", "Windows", @"Windows\Corebreaker.exe", 0, null, "")

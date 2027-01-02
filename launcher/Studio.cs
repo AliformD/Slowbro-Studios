@@ -696,7 +696,9 @@ internal class Studio : Window
 	private void ResizeCards()
 	{
 		double viewportWidth = scroll.ViewportWidth;
-		int num = (compact ? 1 : ((group == "Discover") ? Math.Clamp((int)(viewportWidth / 360.0), 2, 5) : Math.Clamp((int)(viewportWidth / 220.0), 3, 6)));
+		int num = compact ? 1 : group == "Discover"
+			? Math.Clamp((int)(viewportWidth / 305.0), 2, 5)
+			: Math.Clamp((int)(viewportWidth / 220.0), 3, 6);
 		foreach (Button item in tiles.Children.OfType<Button>())
 		{
 			item.Width = Math.Max(100.0, Math.Floor(viewportWidth / (double)num) - 14.0);
